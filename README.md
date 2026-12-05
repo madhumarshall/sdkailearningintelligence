@@ -45,15 +45,10 @@ At the `academy>` prompt, choose a number and press Enter:
    guarantee of exam readiness.
 Type **h** for help or **0** to exit. Once you choose an SDK, its topics
 appear in groups; you do not need to choose the SDK again or enter search words.
-Press **m** from any SDK page to browse reviewed modules and API components:
-each entry shows its purpose, integration guidance, example, requirements and
-source, and **c** copies its example. MCP Python 2.x and OpenAI Python have
-eight entries each; Anthropic Python and OpenAI Agents have four each. These
-are selected entry points, not exhaustive inventories.
-Other SDKs show that module guides are not available yet. OpenAI entries such as
-`client.responses` are client API resources, not Python module names. OpenAI
-examples can use the network, incur costs and send data; replace placeholders
-and provide credentials securely before running them.
+On the SDK page, select a group and then a topic. Its concept, usage and
+available example appear together without further selections. Enter `c` to copy
+code, `0` to go back, or `q` to exit. Enter `a` on the SDK page only if you
+want advanced module browsing or source inspection.
 The SDK list shows how many topics are available; **no guides yet** means
 that track is not covered. The advanced source-inspection options are not
 learning guides and never install packages. From search, type `b` to browse
@@ -66,26 +61,19 @@ concise explanations, not complete coverage of every detail in the exam
 outlines; outlines may change.
 
 For Copilot, enter `1` at `academy>`, `1` for Copilot SDK, `3` for Tools and
-integrations, then `1` for MCP servers. The topic explains its purpose, how to
-use it, an example scenario, requirements and an official source. Topics marked
-**integration guide** also include the runtime flow, integration steps, a
-Python example fragment, expected behavior and cautions. For the agent loop,
-choose `1` (Fundamentals and setup), then `2` (The agent loop) instead.
-At a topic, choose a section: **1 Overview**, **2 How it works**,
-**3 Integration**, **4 Code example**, **5 Requirements and cautions** or
-**6 Sources**. Enter `0` to go back or `q` to exit from any menu. Enter `c` to copy
-the topic's code to the system clipboard, or select it in the terminal if clipboard
-support is unavailable. On Linux, copying requires `wl-copy`, `xclip` or
-`xsel` and a working graphical clipboard. Code examples are displayed
-only when reviewed; otherwise follow the official source for language-specific
-examples. The academy does not run examples; model calls require credentials
-and may cost money.
+integrations, then `1` for MCP servers. For the agent loop, choose `1`
+(Fundamentals and setup), then `2` (The agent loop). Each screen shows the
+available explanation, usage, example, requirements and source together.
+Topics without reviewed code are marked in their group; examples are not
+fabricated. Clipboard copying on Linux requires `wl-copy`, `xclip` or `xsel`
+and a working graphical clipboard. The academy does not run examples; model
+calls require credentials, send data to providers and may cost money.
 In SDK lists, use `n` and `p` for the next and previous pages, or `0` to go
 back. Type `clear` to clear the screen and show the menu again.
 
 Copilot's groups include the topics in the official feature guide index checked
-on 2026-12-05, plus selected setup, security and diagnostics guides. Sixteen core
-topics have detailed integration guides; topics marked **overview** remain
+on 2026-12-05, plus selected setup, security and diagnostics guides. Twenty-three core
+topics have detailed integration guides; topics without reviewed code remain
 brief introductions, not complete API reference or reviewed code examples.
 The Python fragments require an existing configured client or session and are
 not executed by the academy. SDKs and
@@ -97,8 +85,8 @@ tool loops. To browse them, enter
 available model before running applicable examples. The MCP example is a
 fragment requiring an existing connection. These guides summarize selected
 SDK topics, not the entire Claude API documentation.
-For example, enter `1`, `4`, `7`, `1`, then `2`, `3` or `4` to explore the
-RAG explanation, integration steps or example. The example uses a small
+For example, enter `1`, `4`, `7`, `1` to see the RAG explanation, integration
+steps and example together. The example uses a small
 keyword lookup; real vector search requires a separate embeddings provider
 and vector index. The Voyage example requires its own package, credential and
 approved external service.
@@ -107,10 +95,13 @@ Toolkit is SDK number 7 and has guides for agents, embeddings, retrieval,
 evaluation, MCP and A2A. NVIDIA NIM is a separate inference service, not the
 same product as NeMo Agent Toolkit. Configuration fragments need the
 additional components stated in their integration and requirements tabs.
-The MCP Python SDK has four guides for version 2.x: tools, resources, prompts,
-and in-process client testing. These examples have not been run against the SDK.
-Other reviewed topic guides cover parts of OpenAI Python and Claude Agent SDK.
-Coverage is not exhaustive; many SDKs and concepts still lack detailed guides.
+The MCP Python SDK has nine guides for version 2.x, including tools, resources,
+prompts, transports and protocol types. OpenAI Python also has nine guides,
+including embeddings and vector stores. Claude Agent, Google Gen AI, LangChain,
+LangGraph, Amazon Bedrock, Chroma, Qdrant, FAISS and pgvector include selected
+guides. These examples have not been run against the SDKs or a database.
+Coverage is not exhaustive; many SDKs and concepts still lack guides or
+reviewed code.
 
 The **u** action contacts the GitHub API only when selected, for SDKs with a
 configured official release repository. It shows the release tag, published
@@ -118,8 +109,7 @@ date, UTC check time and source, or reports a failure. It does not analyze
 release notes or generate examples of new release features. The guides shown
 after a successful check are reviewed separately and are **not verified for
 that release**. Browsing and searching remain offline.
-Other SDKs show their registered
-details and official sources rather than generic lessons. **Explore installed
+Under **a: Advanced tools**, **Explore installed
 Python modules** lists source modules using package metadata in the academy
 environment and statically reads selected module symbols without importing the
 package. Packages absent from that environment are reported as not installed.

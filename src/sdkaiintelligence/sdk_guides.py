@@ -3,7 +3,17 @@
 from dataclasses import dataclass, replace
 
 from sdkaiintelligence.anthropic_guides import anthropic_guides
+from sdkaiintelligence.bedrock_guides import bedrock_guides
+from sdkaiintelligence.chroma_guides import chroma_guides
+from sdkaiintelligence.claude_agent_guides import claude_agent_guides
 from sdkaiintelligence.copilot_integration_guides import COPILOT_INTEGRATIONS
+from sdkaiintelligence.faiss_guides import faiss_guides
+from sdkaiintelligence.google_guides import google_guides
+from sdkaiintelligence.langchain_guides import langchain_guides
+from sdkaiintelligence.langgraph_guides import langgraph_guides
+from sdkaiintelligence.module_catalog import MCP_MODULES, OPENAI_MODULES, ModuleGuide
+from sdkaiintelligence.pgvector_guides import pgvector_guides
+from sdkaiintelligence.qdrant_guides import qdrant_guides
 
 
 @dataclass(frozen=True)
@@ -187,6 +197,15 @@ print(options.max_turns)""",
 }
 
 GUIDES["anthropic-python"] = anthropic_guides(SdkTopic)
+GUIDES["claude-agent-sdk-python"] += claude_agent_guides(SdkTopic)
+GUIDES["google-genai-python"] = google_guides(SdkTopic)
+GUIDES["langchain-python"] = langchain_guides(SdkTopic)
+GUIDES["langgraph-python"] = langgraph_guides(SdkTopic)
+GUIDES["aws-bedrock-python"] = bedrock_guides(SdkTopic)
+GUIDES["qdrant"] = qdrant_guides(SdkTopic)
+GUIDES["chroma"] = chroma_guides(SdkTopic)
+GUIDES["faiss"] = faiss_guides(SdkTopic)
+GUIDES["pgvector"] = pgvector_guides(SdkTopic)
 
 GUIDES["mcp-python"] = (
     SdkTopic(
@@ -498,10 +517,10 @@ def _copilot_feature(
     return SdkTopic(
         title=title,
         description=description,
-        api="See the official guide for APIs supported by your SDK language and version.",
+        api="Specific APIs have not been reviewed yet.",
         example="",
         requirements=(
-            "Consult the official guide for language support and configuration. "
+            "Language support and configuration have not been reviewed yet. "
             "Model calls require authentication, may use the network and can incur charges."
         ),
         source=_COPILOT_FEATURES + page + ".md",
@@ -528,7 +547,7 @@ _COPILOT_GROUPS = (
          "Configure session storage and resume a saved session as described in the guide.",
          "Resume a development conversation after restarting the application.", "session-persistence"),
         ("Context clearing", "Context clearing replaces model-facing conversation context while retaining session identity and configuration.",
-         "Use the documented tool-handler primitive and observe its restrictions.",
+         "Detailed configuration and restrictions have not been reviewed yet.",
          "A terminal tool replaces old context with a concise handoff.", "context-management"),
         ("Remote sessions", "Remote sessions share locally hosted sessions through Mission Control.",
          "Follow the guide to share a local session to GitHub web or mobile.",
@@ -537,7 +556,7 @@ _COPILOT_GROUPS = (
          "Follow the cloud session guide and check its requirements before creating a session.",
          "Run a task on hosted compute instead of the local machine.", "cloud-sessions"),
         ("Auto mode recovery", "Auto mode recovery offers a retry when an explicitly selected model is degraded, overloaded or rate limited.",
-         "Handle the documented recovery flow rather than assuming every model error is retryable.",
+         "The recovery procedure has not been reviewed yet; not every model error is retryable.",
          "Offer an Auto retry after a model reports overload.", "auto-mode-recovery"),
     )),
     ("Tools and integrations", (
@@ -568,7 +587,7 @@ _COPILOT_GROUPS = (
          "Configure a trusted plugin directory and review all bundled capabilities.",
          "Package a team's agent and skill definitions together.", "plugin-directories"),
         ("Customization locations", "Customization locations help discover instructions and agent resources in packages and directories.",
-         "Set the documented locations for the resources your application trusts.",
+         "Configuration for customization locations has not been reviewed yet; trust only approved resources.",
          "Load a project-specific skill from a vendored directory.", "customization-locations"),
         ("Hooks", "Hooks intercept session lifecycle or tool activity and can modify behavior.",
          "Register the appropriate hook and review its effects on tool execution and data.",
@@ -576,11 +595,11 @@ _COPILOT_GROUPS = (
     )),
     ("Security and safety", (
         ("Shell password prompts", "Shell password prompts let users answer supported prompts without the model seeing the answer.",
-         "Use the documented prompt handling flow for supported shell commands.",
+         "The prompt handling procedure and supported commands have not been reviewed yet.",
          "A user answers an SSH password prompt directly rather than placing a password in a model prompt.",
          "shell-password-prompts"),
         ("AI content provenance", "Content provenance describes what the SDK does and does not mark as AI-generated.",
-         "Review the guide before relying on provenance markings for generated content.",
+         "Specific provenance markings have not been reviewed yet; do not assume generated content is marked.",
          "Determine whether generated files carry the markings your policy requires.", "content-provenance"),
     )),
     ("Usage, limits and diagnostics", (
@@ -621,7 +640,7 @@ GUIDES["copilot-sdk"] += (
     _copilot_document(
         "Security and safety", "Authentication",
         "Authentication connects the SDK to an authorized account or provider.",
-        "Choose a supported authentication method from the official guide; protect credentials.",
+        "Supported authentication methods have not been reviewed for this overview; protect credentials.",
         "Use an approved GitHub identity for a developer's local application.", "auth/README.md",
     ),
     _copilot_document(
@@ -640,7 +659,7 @@ GUIDES["copilot-sdk"] += (
     _copilot_document(
         "Fundamentals and setup", "Runtime and deployment",
         "The SDK needs a compatible runtime; deployment options include in-process and external runtimes.",
-        "Choose the setup matching your language and deployment; follow its runtime acquisition steps.",
+        "Runtime acquisition and deployment steps have not been reviewed yet.",
         "Bundle or supply the runtime when deploying an application.", "setup/README.md",
     ),
     _copilot_document(
@@ -664,7 +683,7 @@ GUIDES["copilot-sdk"] += (
     _copilot_document(
         "Usage, limits and diagnostics", "Troubleshooting and compatibility",
         "Troubleshooting and compatibility guides help diagnose SDK and runtime issues.",
-        "Check the debugging guide and SDK-versus-CLI compatibility guidance.",
+        "Specific debugging and SDK-versus-CLI compatibility checks have not been reviewed yet.",
         "Investigate a runtime startup failure before changing application code.",
         "troubleshooting/debugging.md",
     ),
@@ -684,6 +703,82 @@ GUIDES["copilot-sdk"] = tuple(
     if (guide := COPILOT_INTEGRATIONS.get(topic.title)) else topic
     for topic in GUIDES["copilot-sdk"]
 )
+
+
+def _component_topic(module: ModuleGuide, title: str, group: str) -> SdkTopic:
+    return SdkTopic(
+        title=title,
+        group=group,
+        description=module.purpose,
+        api=f"{module.name} ({module.kind})",
+        example=module.example,
+        requirements=module.requirements,
+        source=module.source,
+        usage=module.usage,
+    )
+
+
+_OPENAI_COMPONENT_TOPICS = (
+    (0, "Client setup and authentication", "Fundamentals"),
+    (2, "Embeddings and vectors", "RAG and vector search"),
+    (3, "Vector stores", "RAG and vector search"),
+    (4, "Files", "Files and data"),
+    (5, "Model discovery", "Fundamentals"),
+    (6, "Moderation", "Safety"),
+    (7, "Chat completions", "Sessions and conversations"),
+)
+GUIDES["openai-python"] += tuple(
+    _component_topic(OPENAI_MODULES[index], title, group)
+    for index, title, group in _OPENAI_COMPONENT_TOPICS
+)
+
+_MCP_COMPONENT_TOPICS = (
+    (3, "Stdio transport", "Transports and connections"),
+    (4, "Streamable HTTP transport", "Transports and connections"),
+    (5, "Protocol data types", "Protocol and advanced APIs"),
+    (6, "Low-level server", "Protocol and advanced APIs"),
+    (7, "Protocol errors", "Protocol and advanced APIs"),
+)
+GUIDES["mcp-python"] += tuple(
+    _component_topic(MCP_MODULES[index], title, group)
+    for index, title, group in _MCP_COMPONENT_TOPICS
+)
+
+_STARTER_USAGE = {
+    "openai-python": {
+        "Responses API": "Create an OpenAI client, select an available model, send input "
+                         "through responses.create and read output_text.",
+        "Streaming responses": "Set stream=True on responses.create, then consume events "
+                               "until completion and handle stream failures.",
+    },
+    "openai-agents-python": {
+        "Agents and execution": "Create an Agent with a name and instructions, then run it "
+                                "with Runner and inspect the final output.",
+        "Function tools": "Decorate a trusted function as a tool and supply it when creating "
+                          "the Agent. Authorize and validate tool calls.",
+        "Multi-agent handoffs": "Create a specialist agent and add it to the router's handoffs; "
+                                "provide descriptions so the model can select a specialist.",
+        "Sessions and conversation history": "Create a session and pass it to consecutive "
+                                             "runs so the SDK can manage conversation history.",
+        "Streaming agent events": "Start a streamed run and consume the asynchronous event "
+                                  "iterator to display progress and handle completion.",
+        "Tracing and observability": "Choose whether traces may be exported. Disable tracing "
+                                     "before a run when the data-handling policy requires it.",
+    },
+    "copilot-sdk": {
+        "Python client and runtime": "Construct a CopilotClient with a mode appropriate for "
+                                     "your application. Starting it initializes the runtime.",
+    },
+    "claude-agent-sdk-python": {
+        "Agent configuration and permissions": "Set ClaudeAgentOptions before starting the agent; "
+                                             "review available tools and enforce a permission policy.",
+    },
+}
+for sdk_id, descriptions in _STARTER_USAGE.items():
+    GUIDES[sdk_id] = tuple(
+        replace(topic, usage=descriptions[topic.title]) if topic.title in descriptions else topic
+        for topic in GUIDES[sdk_id]
+    )
 
 _TOPIC_GROUPS = {
     "Function tools": "Tools and integrations",

@@ -540,4 +540,155 @@ async def create_user_session(client, user_token, session_id, permissions):
         ),
         requirements="Python fragments require a started client, application authentication and a permission policy.",
     ),
+    "Citations": IntegrationGuide(
+        architecture="The runtime sends citable input to the provider and may receive citation metadata "
+                     "on an assistant message. Availability depends on the provider and input.",
+        integration="1. Enable citations when creating or resuming a session.\n"
+                    "2. Supply approved citable source material.\n"
+                    "3. Read the optional citations on assistant message events and render the references.",
+        api="CopilotClient.create_session(inference={'enable_citations': True})",
+        example='''async def make_cited_session(client, permissions):
+    return await client.create_session(
+        permissions=permissions,
+        inference={"enable_citations": True},
+    )''',
+        expected="Creates a session that requests citations; a given response may have none.",
+        cautions="Citations are experimental, provider support varies, and references are not guaranteed. "
+                 "Check cited material and enforce access controls.",
+        requirements="Python fragment requires a started Copilot SDK client and an explicit permission policy. "
+                     "Subsequent model requests can send data and incur charges.",
+    ),
+    "Plugin directories": IntegrationGuide(
+        architecture="A trusted plugin directory groups capabilities such as skills or MCP configuration "
+                     "for discovery by a spawned runtime.",
+        integration="1. Prepare and review a supported plugin directory.\n"
+                    "2. Pass its path to a spawned stdio runtime using --plugin-dir.\n"
+                    "3. Start the client only after reviewing the plugin's capabilities.",
+        api="SpawnedStdioRuntimeConnection(args=...), CopilotClient(runtime=...)",
+        example='''from copilot import CopilotClient, SpawnedStdioRuntimeConnection
+
+runtime = SpawnedStdioRuntimeConnection(args=("--plugin-dir", "YOUR_TRUSTED_PLUGIN"))
+client = CopilotClient(mode="coding-agent", runtime=runtime)''',
+        expected="Constructs client configuration; the runtime is not started by this fragment.",
+        cautions="Plugins can include tools and other executable capabilities. Trust and review the "
+                 "directory before starting the runtime; loading does not grant authorization.",
+        requirements="Install microsoft-copilot-sdk and replace YOUR_TRUSTED_PLUGIN with an approved plugin path.",
+    ),
+    "OpenTelemetry": IntegrationGuide(
+        architecture="The SDK configures telemetry on an owned runtime and propagates trace context "
+                     "between the application and runtime.",
+        integration="1. Choose an approved OTLP collector.\n"
+                    "2. Configure the client before starting its owned runtime.\n"
+                    "3. Review exported fields and verify traces in the collector.",
+        api="CopilotClient(observability={'telemetry': ...})",
+        example='''from copilot import CopilotClient
+
+client = CopilotClient(
+    mode="coding-agent",
+    observability={"telemetry": {
+        "otlp_endpoint": "http://localhost:4318",
+        "capture_content": False,
+    }},
+)''',
+        expected="Configures a client to export telemetry after its runtime starts; no request is sent yet.",
+        cautions="Telemetry can contain sensitive metadata. Use an approved collector and protect "
+                 "network traffic. This configuration is rejected when attaching to an existing runtime server.",
+        requirements="Install microsoft-copilot-sdk and use a trusted collector. The example uses a local endpoint.",
+    ),
+    "Remote sessions": IntegrationGuide(
+        architecture="The runtime exports session history to Mission Control so the user can view it "
+                     "on GitHub web or mobile.",
+        integration="1. Authenticate an eligible user and create a local session.\n"
+                    "2. Enable export mode for that session and present the returned URL securely.\n"
+                    "3. Disable export when sharing is no longer needed.",
+        api="RemoteEnableRequest, RemoteSessionMode.EXPORT, session.rpc.remote.enable/disable",
+        example='''from copilot.rpc import RemoteEnableRequest, RemoteSessionMode
+
+async def enable_history_export(session):
+    result = await session.rpc.remote.enable(
+        RemoteEnableRequest(mode=RemoteSessionMode.EXPORT)
+    )
+    return result.url
+
+async def stop_history_export(session):
+    await session.rpc.remote.disable()''',
+        expected="The first function enables read-only history export and returns a URL; the second stops it.",
+        cautions="This API is experimental and exports potentially sensitive session history. "
+                 "Export mode is not remote steering. Share the URL only with authorized users.",
+        requirements="Python fragment requires a configured local session, authenticated GitHub identity "
+                     "and explicit authorization to share its history.",
+    ),
+    "Cloud sessions": IntegrationGuide(
+        architecture="A session is created for a GitHub-hosted worker rather than executing the task locally.",
+        integration="1. Confirm cloud-agent access, GitHub authentication and organization policy.\n"
+                    "2. Supply repository context and a scoped permission policy.\n"
+                    "3. Create the session and send work only after it connects.",
+        api="CloudSessionOptions, CloudSessionRepository, client.create_session",
+        example='''from copilot import CloudSessionOptions, CloudSessionRepository
+
+async def make_cloud_session(client, permissions):
+    return await client.create_session(
+        permissions=permissions,
+        cloud=CloudSessionOptions(
+            repository=CloudSessionRepository(
+                owner="YOUR_ORG", name="YOUR_REPOSITORY", branch="YOUR_BRANCH",
+            )
+        ),
+    )''',
+        expected="Requests a cloud session for the specified repository when the worker connects.",
+        cautions="This provisions remote work and can incur charges or expose repository data. "
+                 "Confirm authorization, organization policy and tool permissions first.",
+        requirements="Requires a started client, cloud-agent entitlement, authentication and an explicit "
+                     "permission policy. Replace repository placeholders.",
+    ),
+    "Bring your own key (BYOK)": IntegrationGuide(
+        architecture="A named inference provider is configured on the session independently of GitHub identity.",
+        integration="1. Choose an approved provider endpoint and model.\n"
+                    "2. Supply the API key securely through the environment and configure a named provider.\n"
+                    "3. Create a session with your application's permission policy.",
+        api="client.create_session(github=..., inference=...)",
+        example='''import os
+
+async def make_byok_session(client, permissions):
+    return await client.create_session(
+        model="YOUR_MODEL",
+        permissions=permissions,
+        github={"capi": {"enabled": False}},
+        inference={
+            "default_provider": "approved",
+            "providers": [{
+                "name": "approved",
+                "type": "openai",
+                "base_url": "YOUR_APPROVED_ENDPOINT",
+                "wire_api": "responses",
+                "api_key": os.environ["FOUNDRY_API_KEY"],
+            }],
+        },
+    )''',
+        expected="Configures a session for the named OpenAI-compatible provider.",
+        cautions="Never hardcode or log API keys. Verify the endpoint, model, TLS and data-handling "
+                 "policy; model requests may incur provider charges.",
+        requirements="Python fragment requires a started client, permission policy, an approved compatible "
+                     "endpoint and FOUNDRY_API_KEY in the environment. Replace placeholders.",
+    ),
+    "Server-to-server authentication": IntegrationGuide(
+        architecture="An organization-scoped GitHub App installation token identifies automation "
+                     "without relying on a signed-in user.",
+        integration="1. Configure the GitHub App and organization policy for Copilot requests.\n"
+                    "2. Obtain an appropriately scoped, short-lived installation token securely.\n"
+                    "3. Supply the token explicitly and disable fallback to a logged-in user.",
+        api="CopilotClient(github={'token': ..., 'use_logged_in_user': False})",
+        example='''import os
+from copilot import CopilotClient
+
+client = CopilotClient(
+    mode="coding-agent",
+    github={"token": os.environ["INSTALLATION_TOKEN"], "use_logged_in_user": False},
+)''',
+        expected="Constructs client configuration using the provided token; it does not start the runtime.",
+        cautions="Installation tokens expire and grant organizational access. Never print or store the token "
+                 "in source; follow least privilege and rotate it securely.",
+        requirements="Install microsoft-copilot-sdk and provide an approved installation token in "
+                     "INSTALLATION_TOKEN through a secure environment.",
+    ),
 }

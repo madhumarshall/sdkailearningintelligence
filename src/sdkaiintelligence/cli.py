@@ -285,40 +285,6 @@ def _show_source_modules() -> None:
             print("Choose a number shown above, or use the navigation options.")
 
 
-def _show_topic_section(topic: SdkTopic, section: str) -> None:
-    print(f"\n--- {topic.title} | {section} ---")
-    if section == "Overview":
-        print(fill(topic.description, width=84))
-        if topic.scenario:
-            print(f"\nExample scenario:\n{fill(topic.scenario, width=84)}")
-        if not topic.integration:
-            print("\nCoverage: overview only; detailed integration content is not yet available.")
-    elif section == "How it works":
-        print(fill(topic.architecture or "Detailed architecture is not yet available.", width=84))
-    elif section == "Integration":
-        details = topic.integration or topic.usage or "Integration steps are not yet available."
-        for line in details.splitlines():
-            print(fill(line, width=84, subsequent_indent="   "))
-        print(f"\nKey APIs: {topic.api}")
-    elif section == "Code example":
-        if topic.example:
-            print(f"Example language: {topic.example_language}")
-        print(topic.example or "Code example: Not reviewed yet.")
-        if topic.expected:
-            print(f"\nExpected result:\n{fill(topic.expected, width=84)}")
-        print("\nExamples are display only; the academy does not run them.")
-    elif section == "Requirements and cautions":
-        print(f"Before running:\n{fill(topic.requirements, width=84)}")
-        if topic.cautions:
-            print(f"\nIntegration cautions:\n{fill(topic.cautions, width=84)}")
-    elif section == "Sources":
-        print(f"Official source: {topic.source}")
-        print(
-            f"Documentation checked: {topic.checked_at}; not pinned to your installed "
-            "SDK version. Examples have not been run against the provider."
-        )
-
-
 def _copy_example(example: str) -> None:
     if os.name == "nt":
         candidates = (("clip.exe",),)
@@ -345,29 +311,42 @@ def _copy_example(example: str) -> None:
 
 
 def _explore_topic(topic: SdkTopic) -> None:
-    sections = (
-        "Overview", "How it works", "Integration", "Code example",
-        "Requirements and cautions", "Sources",
-    )
-    _show_topic_section(topic, sections[0])
+    print(f"\n=== {topic.title} ===")
+    print(f"\nConcept:\n{fill(topic.description, width=84)}")
+    if topic.architecture:
+        print(f"\nHow it works:\n{fill(topic.architecture, width=84)}")
+    details = topic.integration or topic.usage or "Usage guidance has not been reviewed yet."
+    print("\nHow to use:")
+    for line in details.splitlines():
+        print(fill(line, width=84, subsequent_indent="   "))
+    if topic.api:
+        print(f"\nKey APIs: {topic.api}")
+    if topic.scenario:
+        print(f"\nExample scenario:\n{fill(topic.scenario, width=84)}")
+    if topic.example:
+        print(f"\nCode example ({topic.example_language}):\n{topic.example}")
+    else:
+        print("\nCode example: Not reviewed yet.")
+    if topic.expected:
+        print(f"\nExpected result:\n{fill(topic.expected, width=84)}")
+    if topic.requirements:
+        print(f"\nRequirements:\n{fill(topic.requirements, width=84)}")
+    if topic.cautions:
+        print(f"\nCautions:\n{fill(topic.cautions, width=84)}")
+    print(f"\nOfficial source: {topic.source} (checked {topic.checked_at})")
+    print("Examples are shown only; they are not executed by the academy.")
     while True:
-        print(
-            "\n1. Overview  |  2. How it works  |  3. Integration\n"
-            "4. Code example  |  5. Requirements and cautions  |  6. Sources"
-        )
         if topic.example:
-            print("c. Copy code  |  0. Back to topics  |  q. Exit")
+            prompt = "\nc. Copy code  |  0. Back to topics  |  q. Exit: "
         else:
-            print("0. Back to topics  |  q. Exit")
-        choice = _menu_input("Choose a section: ").lower()
+            prompt = "\n0. Back to topics  |  q. Exit: "
+        choice = _menu_input(prompt).lower()
         if choice in {"", "0"}:
             return
         if choice == "c" and topic.example:
             _copy_example(topic.example)
-        elif choice.isascii() and choice.isdigit() and 1 <= int(choice) <= len(sections):
-            _show_topic_section(topic, sections[int(choice) - 1])
         else:
-            print("Choose a section, 0 to go back, or q to exit.")
+            print("Choose an option shown above.")
 
 
 def _explore_group(name: str, topics: tuple[SdkTopic, ...]) -> None:
@@ -375,8 +354,8 @@ def _explore_group(name: str, topics: tuple[SdkTopic, ...]) -> None:
         print(f"\n=== {name} ===")
         print("Choose a topic:")
         for index, topic in enumerate(topics, start=1):
-            coverage = "integration guide" if topic.integration else "overview"
-            print(f"{index}. {topic.title} [{coverage}]")
+            missing = " [code example not reviewed]" if not topic.example else ""
+            print(f"{index}. {topic.title}{missing}")
         print("0. Back to groups  |  q. Exit")
         choice = _menu_input("Your choice: ")
         if choice == "0":
@@ -388,14 +367,14 @@ def _explore_group(name: str, topics: tuple[SdkTopic, ...]) -> None:
 
 
 def _show_module_guide(module: ModuleGuide) -> None:
+    print(f"\n=== {module.name} [{module.kind}] ===")
+    print(f"\nPurpose:\n{fill(module.purpose, width=84)}")
+    print(f"\nHow to integrate:\n{fill(module.usage, width=84)}")
+    print(f"\nExample:\n{module.example}")
+    print(f"\nRequirements and safety:\n{fill(module.requirements, width=84)}")
+    print(f"\nSource: {module.source}")
+    print("Examples are displayed only and have not been run against the provider.")
     while True:
-        print(f"\n=== {module.name} [{module.kind}] ===")
-        print(f"\nPurpose:\n{fill(module.purpose, width=84)}")
-        print(f"\nHow to integrate:\n{fill(module.usage, width=84)}")
-        print(f"\nExample:\n{module.example}")
-        print(f"\nRequirements and safety:\n{fill(module.requirements, width=84)}")
-        print(f"\nSource: {module.source}")
-        print("Examples are displayed only and have not been run against the provider.")
         choice = _menu_input("c. Copy example  |  0. Back  |  q. Exit: ").lower()
         if choice in {"", "0"}:
             return
@@ -426,46 +405,24 @@ def _browse_modules(track: SdkTrack) -> None:
             print("Choose a number shown above.")
 
 
-def _explore_sdk(track: SdkTrack) -> None:
-    groups = groups_for(track.sdk_id)
+def _advanced_sdk_tools(track: SdkTrack) -> None:
     while True:
-        print(f"\n=== {track.display_name} ===")
-        print(f"Packages: {', '.join(track.package_names)}")
-        print(f"m. Modules and API components ({len(modules_for(track.sdk_id))} reviewed)")
-        if groups:
-            print("Choose a group to browse its topics (no search needed):")
-            for index, (name, topics) in enumerate(groups, start=1):
-                count = len(topics)
-                print(f"{index}. {name} ({count} topic{'s' if count != 1 else ''})")
-        else:
-            print("Reviewed topic guides are not available for this SDK yet.")
-            print("No installation is needed to browse; choose another SDK for available guides.")
-        modules_choice = len(groups) + 1
-        source_choice = len(groups) + 2
-        details_choice = len(groups) + 3
-        print("\nAdvanced source inspection (not learning guides):")
-        print(f"{modules_choice}. Explore installed Python modules")
-        print(f"{source_choice}. Inspect a Python package folder or file")
-        print(f"{details_choice}. SDK details and official sources")
-        print("0. Back  |  q. Exit")
+        print("\n=== Advanced SDK tools ===")
+        print("1. Browse reviewed modules and API components")
+        print("2. Explore installed Python modules")
+        print("3. Inspect a Python package folder or file")
+        print("4. SDK details and official sources")
+        print("0. Back to groups  |  q. Exit")
         choice = _menu_input("Your choice: ")
         if choice == "0":
             return
-        if choice.lower() == "m":
+        if choice == "1":
             _browse_modules(track)
-            continue
-        if not choice.isascii() or not choice.isdigit():
-            print("Choose a number shown above.")
-            continue
-        number = int(choice)
-        if 1 <= number <= len(groups):
-            name, topics = groups[number - 1]
-            _explore_group(name, topics)
-        elif number == modules_choice:
+        elif choice == "2":
             _show_installed_modules(track)
-        elif number == source_choice:
+        elif choice == "3":
             _show_source_modules()
-        elif number == details_choice:
+        elif choice == "4":
             print(
                 f"\n{track.display_name}\n"
                 f"Provider: {track.provider}\n"
@@ -475,7 +432,35 @@ def _explore_sdk(track: SdkTrack) -> None:
             print("Official sources:")
             for source in track.official_sources:
                 print(f"- {source}")
+            _menu_input("\nEnter to return to advanced tools, or q to exit: ")
         else:
+            print("Choose a number shown above.")
+
+
+def _explore_sdk(track: SdkTrack) -> None:
+    groups = groups_for(track.sdk_id)
+    while True:
+        print(f"\n=== {track.display_name} ===")
+        if groups:
+            print("Choose a group to browse its topics (no search needed):")
+            for index, (name, topics) in enumerate(groups, start=1):
+                count = len(topics)
+                print(f"{index}. {name} ({count} topic{'s' if count != 1 else ''})")
+        else:
+            print("Reviewed topic guides are not available for this SDK yet.")
+            print("No installation is needed to browse; choose another SDK for available guides.")
+        print("a. Advanced tools  |  0. Back  |  q. Exit")
+        while True:
+            choice = _menu_input("Choose a group: ").lower()
+            if choice == "0":
+                return
+            if choice == "a":
+                _advanced_sdk_tools(track)
+                break
+            if choice.isascii() and choice.isdigit() and 1 <= int(choice) <= len(groups):
+                name, topics = groups[int(choice) - 1]
+                _explore_group(name, topics)
+                break
             print("Choose a number shown above.")
 
 
@@ -621,19 +606,19 @@ def _show_latest(track: SdkTrack) -> None:
 
 
 def _show_study_topic(topic: StudyTopic, track: StudyTrack) -> None:
+    print(f"\n=== {topic.title} ===")
+    for label, content in (
+        ("Concept", topic.concept), ("How to use", topic.usage),
+        ("Example", topic.example),
+    ):
+        formatted = content if label == "Example" and "\n" in content else fill(content, width=84)
+        print(f"\n{label}:\n{formatted}")
+    print(f"\nSource: {track.source}\n{track.outline_date}")
+    if track.is_certification:
+        print("Examples are original study scenarios, not official exam questions.")
+    else:
+        print("Examples are for learning, not an official certification syllabus.")
     while True:
-        print(f"\n=== {topic.title} ===")
-        for label, content in (
-            ("Concept", topic.concept), ("How to use", topic.usage),
-            ("Example", topic.example),
-        ):
-            formatted = content if label == "Example" and "\n" in content else fill(content, width=84)
-            print(f"\n{label}:\n{formatted}")
-        print(f"\nSource: {track.source}\n{track.outline_date}")
-        if track.is_certification:
-            print("Examples are original study scenarios, not official exam questions.")
-        else:
-            print("Examples are for learning, not an official certification syllabus.")
         choice = _menu_input("c. Copy example  |  0. Back  |  q. Exit: ").lower()
         if choice in {"", "0"}:
             return
