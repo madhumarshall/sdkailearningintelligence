@@ -4,7 +4,7 @@ A lightweight, provider-isolated learning and documentation platform for AI SDKs
 The current implementation includes an explicit specialist dispatch core,
 static-first Python package inspection, SQLite-backed learning progress,
 official-source documentation snapshots and search, provisional change
-detection, and a command-line interface. Provider model adapters, automatic
+detection, selected live release checks, and a command-line interface. Provider model adapters, automatic
 routing, comprehensive source-verified curricula, scheduled update checks,
 and MCP integration are not implemented.
 
@@ -28,16 +28,108 @@ cannot create Python itself. If Ubuntu reports that `venv` is unavailable,
 install the venv package matching your Python version. The launcher does not
 download Python or install packages.
 
-At the `academy>` prompt, type:
+At the `academy>` prompt, choose a number and press Enter:
 
-1. `tracks` — list exact SDK identifiers.
-2. `learn openai-python` — start or resume its available lesson.
-3. `progress openai-python` — see progress.
-4. `help` — see all commands; `exit` — quit.
+1. **Explore an SDK** — then choose an SDK, a group and a topic.
+2. **View learning progress** — then choose the SDK.
+3. **Find topics or search saved documentation** — choose an SDK, see its groups
+   and suggested terms, then search. Reviewed topics can be selected; saved
+   documents are reported separately and may not yet be indexed.
+4. **u: Check latest release online** — choose an SDK to check GitHub's latest
+   published release and then browse its existing guides.
+5. **c: Certification and developer learning** — choose GitHub Copilot GH-300,
+   Claude Certified Architect - Foundations, or OpenAI developer learning.
+   The OpenAI track is **not a verified certification syllabus**. Select a domain and topic to see its concept,
+   usage, example and source together. `c` copies the example, `0` goes back,
+   and `q` exits. These are original study notes, not official questions or a
+   guarantee of exam readiness.
+Type **h** for help or **0** to exit. Once you choose an SDK, its topics
+appear in groups; you do not need to choose the SDK again or enter search words.
+Press **m** from any SDK page to browse reviewed modules and API components:
+each entry shows its purpose, integration guidance, example, requirements and
+source, and **c** copies its example. MCP Python 2.x and OpenAI Python have
+eight entries each; Anthropic Python and OpenAI Agents have four each. These
+are selected entry points, not exhaustive inventories.
+Other SDKs show that module guides are not available yet. OpenAI entries such as
+`client.responses` are client API resources, not Python module names. OpenAI
+examples can use the network, incur costs and send data; replace placeholders
+and provide credentials securely before running them.
+The SDK list shows how many topics are available; **no guides yet** means
+that track is not covered. The advanced source-inspection options are not
+learning guides and never install packages. From search, type `b` to browse
+groups instead of entering search words.
 
-Replace `openai-python` with an identifier from `tracks`. The current menu
-accepts commands, not natural-language questions. It cannot yet review your
-practical or record an assessment through the menu.
+The certification tracks are separate from the SDK guides. GH-300 summarizes
+the skill headings in Microsoft's 2026-08-07 outline. Claude covers all 30 task
+statements in Anthropic's CCAR-F v1.0 guide (effective July 2026). These are
+concise explanations, not complete coverage of every detail in the exam
+outlines; outlines may change.
+
+For Copilot, enter `1` at `academy>`, `1` for Copilot SDK, `3` for Tools and
+integrations, then `1` for MCP servers. The topic explains its purpose, how to
+use it, an example scenario, requirements and an official source. Topics marked
+**integration guide** also include the runtime flow, integration steps, a
+Python example fragment, expected behavior and cautions. For the agent loop,
+choose `1` (Fundamentals and setup), then `2` (The agent loop) instead.
+At a topic, choose a section: **1 Overview**, **2 How it works**,
+**3 Integration**, **4 Code example**, **5 Requirements and cautions** or
+**6 Sources**. Enter `0` to go back or `q` to exit from any menu. Enter `c` to copy
+the topic's code to the system clipboard, or select it in the terminal if clipboard
+support is unavailable. On Linux, copying requires `wl-copy`, `xclip` or
+`xsel` and a working graphical clipboard. Code examples are displayed
+only when reviewed; otherwise follow the official source for language-specific
+examples. The academy does not run examples; model calls require credentials
+and may cost money.
+In SDK lists, use `n` and `p` for the next and previous pages, or `0` to go
+back. Type `clear` to clear the screen and show the menu again.
+
+Copilot's groups include the topics in the official feature guide index checked
+on 2026-12-05, plus selected setup, security and diagnostics guides. Sixteen core
+topics have detailed integration guides; topics marked **overview** remain
+brief introductions, not complete API reference or reviewed code examples.
+The Python fragments require an existing configured client or session and are
+not executed by the academy. SDKs and
+their documentation change; check the linked source for your version.
+Anthropic Python now has 22 integration guides covering fundamentals, responses,
+tools, images, token counts, batches, reliability, RAG, vectors and autonomous
+tool loops. To browse them, enter
+`1`, `4`, then select a group and topic. Replace `YOUR_MODEL` with an
+available model before running applicable examples. The MCP example is a
+fragment requiring an existing connection. These guides summarize selected
+SDK topics, not the entire Claude API documentation.
+For example, enter `1`, `4`, `7`, `1`, then `2`, `3` or `4` to explore the
+RAG explanation, integration steps or example. The example uses a small
+keyword lookup; real vector search requires a separate embeddings provider
+and vector index. The Voyage example requires its own package, credential and
+approved external service.
+OpenAI Agents includes a guide to hosted file-search RAG. NVIDIA NeMo Agent
+Toolkit is SDK number 7 and has guides for agents, embeddings, retrieval,
+evaluation, MCP and A2A. NVIDIA NIM is a separate inference service, not the
+same product as NeMo Agent Toolkit. Configuration fragments need the
+additional components stated in their integration and requirements tabs.
+The MCP Python SDK has four guides for version 2.x: tools, resources, prompts,
+and in-process client testing. These examples have not been run against the SDK.
+Other reviewed topic guides cover parts of OpenAI Python and Claude Agent SDK.
+Coverage is not exhaustive; many SDKs and concepts still lack detailed guides.
+
+The **u** action contacts the GitHub API only when selected, for SDKs with a
+configured official release repository. It shows the release tag, published
+date, UTC check time and source, or reports a failure. It does not analyze
+release notes or generate examples of new release features. The guides shown
+after a successful check are reviewed separately and are **not verified for
+that release**. Browsing and searching remain offline.
+Other SDKs show their registered
+details and official sources rather than generic lessons. **Explore installed
+Python modules** lists source modules using package metadata in the academy
+environment and statically reads selected module symbols without importing the
+package. Packages absent from that environment are reported as not installed.
+**Inspect a Python package folder or file** browses local source without
+installing it; a user-provided path is not automatically verified as belonging
+to the selected SDK. Compiled or dynamically generated APIs may not appear.
+
+The menu does not yet answer natural-language questions, review practicals,
+or record assessments. Advanced typed commands such as `learn openai-python`
+still work.
 
 The database is `.runtime\academy.sqlite3` inside the project. When moving the
 project, include `.runtime` if you want to keep progress. Do not copy

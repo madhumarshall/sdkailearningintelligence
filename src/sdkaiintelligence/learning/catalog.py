@@ -59,6 +59,16 @@ BUILTIN_TRACKS: tuple[SdkTrack, ...] = (
         SOURCES_CHECKED_AT,
     ),
     SdkTrack(
+        "nvidia-nemo-agent-toolkit",
+        "NVIDIA NeMo Agent Toolkit",
+        "NVIDIA",
+        "agent-framework",
+        ("nvidia-nat",),
+        ("Python",),
+        ("https://github.com/NVIDIA/NeMo-Agent-Toolkit",),
+        SOURCES_CHECKED_AT,
+    ),
+    SdkTrack(
         "mcp-python",
         "Model Context Protocol Python SDK",
         "Model Context Protocol",
