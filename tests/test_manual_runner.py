@@ -19,6 +19,7 @@ class ManualRunnerTests(unittest.TestCase):
             "nvidia-robotics",
             "shared-agent-engineering",
             "rag-vector-databases",
+            "agentic-ai-autonomous-agents",
         }.issubset(families))
         self.assertTrue(families["copilot"].topics)
         self.assertTrue(families["openai-codex-chatgpt"].topics)
@@ -54,6 +55,23 @@ class ManualRunnerTests(unittest.TestCase):
         for sdk_id in ("chroma", "faiss", "qdrant", "pgvector"):
             self.assertTrue(any(key.startswith(f"{sdk_id}:") for key in keys))
 
+    def test_agentic_family_defines_industry_terms_and_provider_coverage(self) -> None:
+        family = manual_family_map()["agentic-ai-autonomous-agents"]
+        titles = {topic.title for _, topic in family.topics}
+        for title in (
+            "Agent, agentic AI, and autonomous agent",
+            "Autonomy levels and human approval",
+            "Agent loop and termination",
+            "Memory, state, and context",
+            "Planning and replanning",
+            "Tool calling, schemas, and permissions",
+            "Multi-agent roles and handoffs",
+            "Agent evaluation and observability",
+        ):
+            self.assertIn(title, titles)
+        self.assertTrue(any(key.startswith("openai-agents-python:") for key, _ in family.topics))
+        self.assertTrue(any(key.startswith("claude-agent-sdk-python:") for key, _ in family.topics))
+
     def test_manual_list_is_non_interactive(self) -> None:
         output = StringIO()
         with redirect_stdout(output):
@@ -64,6 +82,7 @@ class ManualRunnerTests(unittest.TestCase):
         self.assertIn("codex-cli", text)
         self.assertIn("Isaac Sim application lifecycle", text)
         self.assertIn("[rag-vector-databases]", text)
+        self.assertIn("[agentic-ai-autonomous-agents]", text)
 
     def test_cli_manual_subcommand_lists_families(self) -> None:
         output = StringIO()

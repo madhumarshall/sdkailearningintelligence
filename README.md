@@ -51,6 +51,13 @@ The runner groups:
 4. NVIDIA Robotics: Isaac Sim, Isaac ROS 2/cuVSLAM, Isaac Lab, Jetson, and sim-to-real
 5. Shared MCP and agent engineering
 6. RAG and Vector Databases
+7. Agentic AI and Autonomous Agents
+
+The Agentic AI family explicitly covers the industry terms **agent**, **agentic
+AI**, **autonomous agent**, autonomy levels, bounded agent loops, planning and
+replanning, memory/state, tools and schemas, multi-agent handoffs, human
+approval, safety, and evaluation. It combines provider examples from Copilot,
+OpenAI Agents, Claude Agent SDK, MCP, NVIDIA NeMo, LangGraph, and LangChain.
 
 Each topic shows:
 
