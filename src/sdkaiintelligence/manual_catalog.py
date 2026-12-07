@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from sdkaiintelligence.production_ai_guides import production_ai_guides
 from sdkaiintelligence.sdk_guides import SdkTopic, topics_for
 
 
@@ -440,16 +441,26 @@ def manual_families() -> tuple[ManualFamily, ...]:
                 "langchain-python",
             ),
         ),
+        (
+            "production-ai-engineering",
+            "Production AI Engineering and Career Path",
+            "AI-engineer foundations, evaluation, security, RAG operations, model adaptation, serving, LLMOps, deployment, UX, and portfolio projects.",
+            (),
+        ),
     )
     families = []
     for family_id, title, summary, tracks in specs:
-        topics = (
-            _rag_vector_topics()
-            if family_id == "rag-vector-databases"
-            else _agentic_concepts()
-            if family_id == "agentic-ai-autonomous-agents"
-            else _wrapped_topics(family_id, tracks)
-        )
+        if family_id == "rag-vector-databases":
+            topics = _rag_vector_topics()
+        elif family_id == "agentic-ai-autonomous-agents":
+            topics = _agentic_concepts()
+        elif family_id == "production-ai-engineering":
+            topics = [
+                (f"production-ai:{index}", topic)
+                for index, topic in enumerate(production_ai_guides(SdkTopic), 1)
+            ]
+        else:
+            topics = _wrapped_topics(family_id, tracks)
         for addition_family, addition_key, topic in additions:
             if addition_family == family_id:
                 topics.append((addition_key, topic))

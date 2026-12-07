@@ -20,12 +20,14 @@ class ManualRunnerTests(unittest.TestCase):
             "shared-agent-engineering",
             "rag-vector-databases",
             "agentic-ai-autonomous-agents",
+            "production-ai-engineering",
         }.issubset(families))
         self.assertTrue(families["copilot"].topics)
         self.assertTrue(families["openai-codex-chatgpt"].topics)
         self.assertTrue(families["anthropic-claude"].topics)
         self.assertTrue(families["nvidia-robotics"].topics)
         self.assertTrue(families["rag-vector-databases"].topics)
+        self.assertTrue(families["production-ai-engineering"].topics)
 
     def test_cli_topics_are_present(self) -> None:
         families = manual_family_map()
@@ -72,6 +74,23 @@ class ManualRunnerTests(unittest.TestCase):
         self.assertTrue(any(key.startswith("openai-agents-python:") for key, _ in family.topics))
         self.assertTrue(any(key.startswith("claude-agent-sdk-python:") for key, _ in family.topics))
 
+    def test_production_ai_engineering_covers_industry_gaps(self) -> None:
+        family = manual_family_map()["production-ai-engineering"]
+        titles = {topic.title for _, topic in family.topics}
+        for title in (
+            "AI engineer role map",
+            "Evaluation datasets and release gates",
+            "Prompt injection and tool trust boundaries",
+            "Observability for LLM applications",
+            "Fine-tuning, LoRA, and distillation decisions",
+            "Local inference, quantization, and batching",
+            "LLMOps release lifecycle",
+            "Containers, Kubernetes, and AI scaling",
+            "AI engineer portfolio sequence",
+        ):
+            self.assertIn(title, titles)
+        self.assertGreaterEqual(len(family.topics), 18)
+
     def test_manual_list_is_non_interactive(self) -> None:
         output = StringIO()
         with redirect_stdout(output):
@@ -83,6 +102,7 @@ class ManualRunnerTests(unittest.TestCase):
         self.assertIn("Isaac Sim application lifecycle", text)
         self.assertIn("[rag-vector-databases]", text)
         self.assertIn("[agentic-ai-autonomous-agents]", text)
+        self.assertIn("[production-ai-engineering]", text)
 
     def test_cli_manual_subcommand_lists_families(self) -> None:
         output = StringIO()

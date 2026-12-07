@@ -53,12 +53,21 @@ The runner groups:
 5. Shared MCP and agent engineering
 6. RAG and Vector Databases
 7. Agentic AI and Autonomous Agents
+8. Production AI Engineering and Career Path
 
 The Agentic AI family explicitly covers the industry terms **agent**, **agentic
 AI**, **autonomous agent**, autonomy levels, bounded agent loops, planning and
 replanning, memory/state, tools and schemas, multi-agent handoffs, human
 approval, safety, and evaluation. It combines provider examples from Copilot,
 OpenAI Agents, Claude Agent SDK, MCP, NVIDIA NeMo, LangGraph, and LangChain.
+
+The Production AI Engineering family fills the industry gaps that are not
+provider SDK features: asynchronous services, model selection, evaluation
+datasets, prompt injection, privacy, observability, retries and cost budgets,
+model gateways, fine-tuning/LoRA, local inference and quantization, RAG
+freshness, multimodal systems, human approval, LLMOps, Kubernetes, product UX,
+and a portfolio sequence. This is a practical AI-engineer roadmap rather than
+only an agent-framework list.
 
 Each topic shows:
 
@@ -76,6 +85,49 @@ Anthropic, Copilot, ROS 2, Jetson, Isaac Sim, or physical hardware. Copy/run
 provider examples only after reviewing credentials, cost, data handling, and
 approval requirements.
 
+### Local manual UI
+
+To browse the same complete `manual_catalog.py` data in a local browser:
+
+```bash
+bash runManuallyUi.sh
+```
+
+Choose Firefox explicitly on Ubuntu:
+
+```bash
+bash runManuallyUi.sh --browser firefox
+```
+
+Choose Microsoft Edge on Windows Git Bash:
+
+```bash
+bash runManuallyUi.sh --browser edge
+```
+
+Or invoke Python explicitly (recommended where direct script execution can
+report an OS permission error):
+
+```bash
+python runManuallyUi.py
+python runManuallyUi.py --no-browser
+python runManuallyUi.py --browser edge
+```
+
+PowerShell:
+
+```powershell
+.\.venv-windows\Scripts\python.exe .\runManuallyUi.py --no-browser
+```
+
+The UI is bound to `127.0.0.1`, opens no outbound connection, and supports
+search, family filtering, complete topic details, clipboard copying, Back,
+Home, and **Quit server**. It is display-only: snippets are never executed.
+Use `--browser default|firefox|edge|chrome`, `--host`, `--port`, and
+`--no-browser` to control local startup. The default browser follows the
+operating-system preference. If the selected browser is unavailable, the URL
+is printed so it can be opened manually in Firefox/Mozilla or Edge.
+
 Direct bounded commands:
 
 ```bash
@@ -84,6 +136,7 @@ bash run.sh manual --family nvidia-robotics
 bash run.sh manual --family openai-codex-chatgpt --topic codex-cli
 bash run.sh manual --family anthropic-claude --topic claude-code
 bash run.sh manual --family copilot --topic copilot-cli --copy
+bash run.sh manual --family production-ai-engineering --topic "production-ai:1"
 bash run.sh manual --family nvidia-robotics --topic "nvidia-robotics:8" --walkthrough
 ```
 
