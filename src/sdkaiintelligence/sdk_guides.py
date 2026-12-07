@@ -11,6 +11,7 @@ from sdkaiintelligence.faiss_guides import faiss_guides
 from sdkaiintelligence.google_guides import google_guides
 from sdkaiintelligence.langchain_guides import langchain_guides
 from sdkaiintelligence.langgraph_guides import langgraph_guides
+from sdkaiintelligence.nvidia_robotics_guides import nvidia_robotics_guides
 from sdkaiintelligence.module_catalog import MCP_MODULES, OPENAI_MODULES, ModuleGuide
 from sdkaiintelligence.pgvector_guides import pgvector_guides
 from sdkaiintelligence.qdrant_guides import qdrant_guides
@@ -36,6 +37,7 @@ class SdkTopic:
 
 
 GUIDES: dict[str, tuple[SdkTopic, ...]] = {
+    "nvidia-robotics": nvidia_robotics_guides(SdkTopic),
     "openai-agents-python": (
         SdkTopic(
             "Agents and execution",

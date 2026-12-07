@@ -23,6 +23,7 @@ from sdkaiintelligence.learning import (
     seed_builtin_catalog,
 )
 from sdkaiintelligence.latest import check_latest_release
+from sdkaiintelligence.manual_runner import add_parser_arguments, run_manual
 from sdkaiintelligence.module_catalog import ModuleGuide, modules_for
 from sdkaiintelligence.packages import (
     PackageInspectionError,
@@ -56,6 +57,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     commands.add_parser("tracks", help="List registered SDK learning tracks")
     commands.add_parser("interactive", help="Open the interactive learning menu")
+    manual = commands.add_parser(
+        "manual", help="Open the grouped Copilot/OpenAI/Claude/NVIDIA manual runner"
+    )
+    add_parser_arguments(manual)
 
     inspect = commands.add_parser("inspect-package", help="Statically inspect a Python package")
     inspect.add_argument("path", type=Path)
@@ -92,6 +97,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             print(render_package_report(inspection))
         return 0
+    if args.command == "manual":
+        return run_manual(
+            family_id=args.family,
+            topic_key=args.topic,
+            list_only=args.list,
+            copy=args.copy,
+            automatic_walkthrough=args.walkthrough,
+            delay=args.delay,
+        )
 
     with AcademyStore(args.db) as store:
         seed_builtin_catalog(store)
@@ -162,6 +176,7 @@ def _print_menu() -> None:
         "1. Choose an SDK and explore its topics\n"
         "2. View learning progress\n"
         "3. Find topics or search saved documentation\n"
+        "m. Manual runner: Copilot / Codex-ChatGPT / Claude / NVIDIA robotics\n"
         "c. Certification and developer learning (Copilot / Claude / OpenAI)\n"
         "u. Check latest release online, then browse guides\n"
         "h. Help\n"
@@ -475,9 +490,14 @@ def _choose_track(store: AcademyStore) -> SdkTrack | None:
         "nvidia-nemo-agent-toolkit",
     )
     rank = {sdk_id: index for index, sdk_id in enumerate(preferred)}
+
+    def track_sort_key(track: SdkTrack) -> tuple[int, str]:
+        robotics_rank = len(rank) + 1 if track.sdk_id == "nvidia-robotics" else len(rank)
+        return rank.get(track.sdk_id, robotics_rank), track.display_name.casefold()
+
     tracks = sorted(
         store.list_tracks(),
-        key=lambda track: (rank.get(track.sdk_id, len(rank)), track.display_name.casefold()),
+        key=track_sort_key,
     )
     page_size = 8
     page = 0
@@ -713,6 +733,10 @@ def _interactive(store: AcademyStore) -> int:
                 continue
             if command == "c" and len(parts) == 1:
                 _study_certifications()
+                _print_menu()
+                continue
+            if command == "m" and len(parts) == 1:
+                run_manual()
                 _print_menu()
                 continue
             if command in {"1", "2", "3", "4", "tracks", "u"} and len(parts) == 1:

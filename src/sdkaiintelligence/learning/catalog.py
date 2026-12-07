@@ -69,6 +69,21 @@ BUILTIN_TRACKS: tuple[SdkTrack, ...] = (
         SOURCES_CHECKED_AT,
     ),
     SdkTrack(
+        "nvidia-robotics",
+        "NVIDIA Robotics SDKs",
+        "NVIDIA",
+        "robotics-simulation-sdk",
+        ("isaacsim", "isaaclab"),
+        ("Python", "C++", "ROS 2"),
+        (
+            "https://docs.isaacsim.omniverse.nvidia.com/",
+            "https://isaac-sim.github.io/IsaacLab/",
+            "https://nvidia-isaac-ros.github.io/",
+            "https://docs.nvidia.com/jetson/",
+        ),
+        SOURCES_CHECKED_AT,
+    ),
+    SdkTrack(
         "mcp-python",
         "Model Context Protocol Python SDK",
         "Model Context Protocol",
