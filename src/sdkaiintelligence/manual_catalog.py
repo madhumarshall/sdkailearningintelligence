@@ -150,6 +150,20 @@ def _wrapped_topics(
     ]
 
 
+def _rag_vector_topics() -> list[tuple[str, SdkTopic]]:
+    provider_tracks = ("openai-python", "anthropic-python")
+    vector_tracks = ("chroma", "faiss", "qdrant", "pgvector")
+    topics: list[tuple[str, SdkTopic]] = []
+    for sdk_id in provider_tracks:
+        for index, topic in enumerate(topics_for(sdk_id), 1):
+            if "rag" in topic.group.casefold() or "vector" in topic.group.casefold():
+                topics.append((f"{sdk_id}:{index}", topic))
+    for sdk_id in vector_tracks:
+        for index, topic in enumerate(topics_for(sdk_id), 1):
+            topics.append((f"{sdk_id}:{index}", topic))
+    return topics
+
+
 def manual_families() -> tuple[ManualFamily, ...]:
     additions = _cli_topics()
     specs = (
@@ -183,10 +197,27 @@ def manual_families() -> tuple[ManualFamily, ...]:
             "MCP tools/resources/transports, NVIDIA NeMo agent tooling, permissions, structured workflows, and safe agent integration.",
             ("mcp-python", "nvidia-nemo-agent-toolkit"),
         ),
+        (
+            "rag-vector-databases",
+            "RAG and Vector Databases",
+            "Embeddings, chunking, retrieval, OpenAI/Claude RAG, Chroma, FAISS, Qdrant, and pgvector.",
+            (
+                "openai-python",
+                "anthropic-python",
+                "chroma",
+                "faiss",
+                "qdrant",
+                "pgvector",
+            ),
+        ),
     )
     families = []
     for family_id, title, summary, tracks in specs:
-        topics = _wrapped_topics(family_id, tracks)
+        topics = (
+            _rag_vector_topics()
+            if family_id == "rag-vector-databases"
+            else _wrapped_topics(family_id, tracks)
+        )
         for addition_family, addition_key, topic in additions:
             if addition_family == family_id:
                 topics.append((addition_key, topic))

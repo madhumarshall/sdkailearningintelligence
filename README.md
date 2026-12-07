@@ -50,6 +50,7 @@ The runner groups:
 3. Anthropic Claude, Claude Code, and Claude Agent SDK
 4. NVIDIA Robotics: Isaac Sim, Isaac ROS 2/cuVSLAM, Isaac Lab, Jetson, and sim-to-real
 5. Shared MCP and agent engineering
+6. RAG and Vector Databases
 
 Each topic shows:
 
