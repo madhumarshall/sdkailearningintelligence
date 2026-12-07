@@ -15,13 +15,14 @@ and MCP integration are not implemented.
 
 ## Start the academy
 
-Open Git Bash in this project folder and run:
+On Git Bash or Ubuntu, run the launcher directly:
 
 ```bash
-bash run.sh
+./run.sh
 ```
 
-On Ubuntu, open a terminal in the project folder and run the same command.
+If executable mode was not preserved by an archive or local copy, `bash run.sh`
+is the fallback. A fresh Git clone preserves the committed executable mode.
 The first run creates a project-local virtual environment; subsequent runs
 reuse it. Python 3.12 or newer must already be installed: a virtual environment
 cannot create Python itself. If Ubuntu reports that `venv` is unavailable,
@@ -34,13 +35,13 @@ Use the dedicated grouped runner when you want one menu-driven path without
 learning-progress state or online release checks:
 
 ```bash
-bash run.sh manual
+./run.sh manual
 ```
 
 Or:
 
 ```bash
-python runManually.py
+./runManually.py
 ```
 
 The runner groups:
