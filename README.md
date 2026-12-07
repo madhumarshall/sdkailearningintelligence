@@ -85,6 +85,33 @@ Anthropic, Copilot, ROS 2, Jetson, Isaac Sim, or physical hardware. Copy/run
 provider examples only after reviewing credentials, cost, data handling, and
 approval requirements.
 
+### Local manual UI
+
+To browse the same complete `manual_catalog.py` data in a local browser:
+
+```bash
+bash runManuallyUi.sh
+```
+
+Or invoke Python explicitly (recommended where direct script execution can
+report an OS permission error):
+
+```bash
+python runManuallyUi.py
+python runManuallyUi.py --no-browser
+```
+
+PowerShell:
+
+```powershell
+.\.venv-windows\Scripts\python.exe .\runManuallyUi.py --no-browser
+```
+
+The UI is bound to `127.0.0.1`, opens no outbound connection, and supports
+search, family filtering, complete topic details, clipboard copying, Back,
+Home, and **Quit server**. It is display-only: snippets are never executed.
+Use `--host`, `--port`, and `--no-browser` to control local startup.
+
 Direct bounded commands:
 
 ```bash
