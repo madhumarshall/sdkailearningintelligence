@@ -28,6 +28,61 @@ cannot create Python itself. If Ubuntu reports that `venv` is unavailable,
 install the venv package matching your Python version. The launcher does not
 download Python or install packages.
 
+## Manual runner: Copilot, Codex/ChatGPT, Claude, and NVIDIA robotics
+
+Use the dedicated grouped runner when you want one menu-driven path without
+learning-progress state or online release checks:
+
+```bash
+bash run.sh manual
+```
+
+Or:
+
+```bash
+python runManually.py
+```
+
+The runner groups:
+
+1. GitHub Copilot and Copilot CLI
+2. OpenAI ChatGPT, Codex, Responses, and Agents
+3. Anthropic Claude, Claude Code, and Claude Agent SDK
+4. NVIDIA Robotics: Isaac Sim, Isaac ROS 2/cuVSLAM, Isaac Lab, Jetson, and sim-to-real
+5. Shared MCP and agent engineering
+
+Each topic shows:
+
+- What it is
+- Architecture and execution flow
+- How to use it
+- Reviewed or framework-specific snippet
+- Requirements, cautions, and official source
+- `c` copy snippet
+- `w` safe step-by-step walkthrough
+- Back and Exit
+
+Walkthrough mode explains code one line at a time and does **not** call OpenAI,
+Anthropic, Copilot, ROS 2, Jetson, Isaac Sim, or physical hardware. Copy/run
+provider examples only after reviewing credentials, cost, data handling, and
+approval requirements.
+
+Direct bounded commands:
+
+```bash
+bash run.sh manual --list
+bash run.sh manual --family nvidia-robotics
+bash run.sh manual --family openai-codex-chatgpt --topic codex-cli
+bash run.sh manual --family anthropic-claude --topic claude-code
+bash run.sh manual --family copilot --topic copilot-cli --copy
+bash run.sh manual --family nvidia-robotics --topic "nvidia-robotics:8" --walkthrough
+```
+
+NVIDIA robotics examples target supported simulation/edge environments and
+intentionally include no automatic robot actuation. The runManually wrapper and
+new manual `m` option in the main academy menu are offline and no new packages
+are installed.
+
 At the `academy>` prompt, choose a number and press Enter:
 
 1. **Explore an SDK** — then choose an SDK, a group and a topic.
