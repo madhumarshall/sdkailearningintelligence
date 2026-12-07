@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import threading
 import webbrowser
@@ -170,10 +171,59 @@ def create_server(host: str = "127.0.0.1", port: int = 8765) -> ManualUiServer:
     return ManualUiServer((host, port), build_catalog())
 
 
+BROWSER_CANDIDATES = {
+    "firefox": ("firefox", "firefox-esr"),
+    "edge": ("microsoft-edge", "msedge", "windows-default"),
+    "chrome": ("google-chrome", "chrome", "chromium", "chromium-browser"),
+}
+
+
+def browser_controller(name: str) -> webbrowser.BaseBrowser | None:
+    if name == "default":
+        try:
+            return webbrowser.get()
+        except webbrowser.Error:
+            return None
+    for candidate in BROWSER_CANDIDATES[name]:
+        try:
+            return webbrowser.get(candidate)
+        except webbrowser.Error:
+            continue
+    if os.name == "nt":
+        windows_paths = {
+            "edge": (
+                r"%ProgramFiles%\Microsoft\Edge\Application\msedge.exe",
+                r"%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe",
+                r"%LocalAppData%\Microsoft\Edge\Application\msedge.exe",
+            ),
+            "firefox": (
+                r"%ProgramFiles%\Mozilla Firefox\firefox.exe",
+                r"%ProgramFiles(x86)%\Mozilla Firefox\firefox.exe",
+                r"%LocalAppData%\Mozilla Firefox\firefox.exe",
+            ),
+            "chrome": (
+                r"%ProgramFiles%\Google\Chrome\Application\chrome.exe",
+                r"%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe",
+                r"%LocalAppData%\Google\Chrome\Application\chrome.exe",
+            ),
+        }[name]
+        for raw in windows_paths:
+            executable = Path(os.path.expandvars(raw))
+            if executable.is_file():
+                return webbrowser.BackgroundBrowser(f'"{executable}" %s')
+    return None
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument(
+        "--browser",
+        choices=("default", "firefox", "edge", "chrome"),
+        default="default",
+        help="Browser to open. Use firefox on Ubuntu or edge on Windows.",
+    )
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args(argv)
     server = create_server(args.host, args.port)
@@ -182,7 +232,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(f"{TITLE}: {url}")
     print("Display only; press Ctrl+C to stop, or use Quit server.")
     if not args.no_browser:
-        webbrowser.open(url)
+        controller = browser_controller(args.browser)
+        if controller:
+            if not controller.open(url, new=1, autoraise=True):
+                print(f"{args.browser.title()} could not open; open {url} manually.")
+        else:
+            print(f"{args.browser.title()} browser not found; open {url} manually.")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

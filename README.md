@@ -93,12 +93,25 @@ To browse the same complete `manual_catalog.py` data in a local browser:
 bash runManuallyUi.sh
 ```
 
+Choose Firefox explicitly on Ubuntu:
+
+```bash
+bash runManuallyUi.sh --browser firefox
+```
+
+Choose Microsoft Edge on Windows Git Bash:
+
+```bash
+bash runManuallyUi.sh --browser edge
+```
+
 Or invoke Python explicitly (recommended where direct script execution can
 report an OS permission error):
 
 ```bash
 python runManuallyUi.py
 python runManuallyUi.py --no-browser
+python runManuallyUi.py --browser edge
 ```
 
 PowerShell:
@@ -110,7 +123,10 @@ PowerShell:
 The UI is bound to `127.0.0.1`, opens no outbound connection, and supports
 search, family filtering, complete topic details, clipboard copying, Back,
 Home, and **Quit server**. It is display-only: snippets are never executed.
-Use `--host`, `--port`, and `--no-browser` to control local startup.
+Use `--browser default|firefox|edge|chrome`, `--host`, `--port`, and
+`--no-browser` to control local startup. The default browser follows the
+operating-system preference. If the selected browser is unavailable, the URL
+is printed so it can be opened manually in Firefox/Mozilla or Edge.
 
 Direct bounded commands:
 

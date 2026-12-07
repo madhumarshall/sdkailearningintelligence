@@ -2,11 +2,12 @@ import json
 import threading
 import unittest
 from dataclasses import asdict
+from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from sdkaiintelligence.manual_catalog import manual_families
-from runManuallyUi import build_catalog, create_server
+from runManuallyUi import BROWSER_CANDIDATES, browser_controller, build_catalog, create_server
 
 
 class ManualUiTests(unittest.TestCase):
@@ -56,6 +57,17 @@ class ManualUiTests(unittest.TestCase):
                 thread.join(timeout=5)
             server.server_close()
         self.assertFalse(thread.is_alive())
+
+    def test_browser_selection_supports_ubuntu_and_windows_defaults(self) -> None:
+        self.assertIn("firefox", BROWSER_CANDIDATES)
+        self.assertIn("msedge", BROWSER_CANDIDATES["edge"])
+        controller = object()
+        with patch("runManuallyUi.webbrowser.get", return_value=controller) as get_browser:
+            self.assertIs(controller, browser_controller("firefox"))
+            self.assertEqual("firefox", get_browser.call_args.args[0])
+        with patch("runManuallyUi.webbrowser.get", return_value=controller) as get_browser:
+            self.assertIs(controller, browser_controller("default"))
+            get_browser.assert_called_once_with()
 
 
 if __name__ == "__main__":
