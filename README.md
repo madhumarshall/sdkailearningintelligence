@@ -53,12 +53,21 @@ The runner groups:
 5. Shared MCP and agent engineering
 6. RAG and Vector Databases
 7. Agentic AI and Autonomous Agents
+8. Production AI Engineering and Career Path
 
 The Agentic AI family explicitly covers the industry terms **agent**, **agentic
 AI**, **autonomous agent**, autonomy levels, bounded agent loops, planning and
 replanning, memory/state, tools and schemas, multi-agent handoffs, human
 approval, safety, and evaluation. It combines provider examples from Copilot,
 OpenAI Agents, Claude Agent SDK, MCP, NVIDIA NeMo, LangGraph, and LangChain.
+
+The Production AI Engineering family fills the industry gaps that are not
+provider SDK features: asynchronous services, model selection, evaluation
+datasets, prompt injection, privacy, observability, retries and cost budgets,
+model gateways, fine-tuning/LoRA, local inference and quantization, RAG
+freshness, multimodal systems, human approval, LLMOps, Kubernetes, product UX,
+and a portfolio sequence. This is a practical AI-engineer roadmap rather than
+only an agent-framework list.
 
 Each topic shows:
 
@@ -84,6 +93,7 @@ bash run.sh manual --family nvidia-robotics
 bash run.sh manual --family openai-codex-chatgpt --topic codex-cli
 bash run.sh manual --family anthropic-claude --topic claude-code
 bash run.sh manual --family copilot --topic copilot-cli --copy
+bash run.sh manual --family production-ai-engineering --topic "production-ai:1"
 bash run.sh manual --family nvidia-robotics --topic "nvidia-robotics:8" --walkthrough
 ```
 
